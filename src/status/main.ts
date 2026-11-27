@@ -65,7 +65,7 @@ const unpin = (name: string) => {
   const scopeDir = view.scope.directory;
   view = { ...view, pins: view.pins.filter((pin) => pin !== name) };
   render();
-  pinStore.remove(scopeDir, name).catch(() => { void reloadPins(); void host.toast({ kind: 'error', message: 'Could not unpin the task.' }); });
+  pinStore.remove(scopeDir, name).catch(() => { void reloadPins(); void host.toast({ kind: 'error', message: 'Nie udało się odpiąć zadania.' }); });
 };
 
 const note = (markup: string, text: string, tone: '' | 'warn' = '', action?: HTMLElement) => h('div', { class: `snote ${tone}`.trim() },
@@ -75,14 +75,14 @@ const openButton = (label: string) => h('button', { class: 'btn ghost', on: { cl
 
 const render = (): void => {
   let content: HTMLElement;
-  if (view.kind === 'empty') content = note(icon.folder, 'Open a project to see its pinned mise tasks.');
+  if (view.kind === 'empty') content = note(icon.folder, 'Otwórz projekt, aby zobaczyć przypięte zadania mise.');
   else if (view.kind === 'loading') content = h('div', { class: 'status' }, ...[60, 45].map((width) => h('div', { class: 'skel', style: { height: '14px', width: `${width}%`, margin: '7px 6px' } })));
   else if (view.kind === 'problem') {
     const quiet = view.problem.code === 'invalid-scope';
-    content = note(quiet ? icon.folder : icon.alert, quiet ? 'No git checkout or mise project here.' : `${view.problem.title}. ${view.problem.message}`, quiet ? '' : 'warn',
-      quiet ? undefined : h('button', { class: 'btn', on: { click: () => { void load(); } } }, 'Retry'));
+    content = note(quiet ? icon.folder : icon.alert, quiet ? 'Brak repozytorium git ani projektu mise.' : `${view.problem.title}. ${view.problem.message}`, quiet ? '' : 'warn',
+      quiet ? undefined : h('button', { class: 'btn', on: { click: () => { void load(); } } }, 'Ponów'));
   } else if (view.pinsError) content = note(icon.alert, view.pinsError, 'warn');
-  else if (!view.pins.length) content = note(icon.pin, `Nothing pinned in ${view.scope.name}.`, '', openButton('Open mise'));
+  else if (!view.pins.length) content = note(icon.pin, `Brak przypięć w ${view.scope.name}.`, '', openButton('Otwórz mise'));
   else {
     const { tasks, pins, scope, tasksError } = view;
     const byName = new Map((tasks ?? []).map((task) => [task.name, task]));
@@ -92,28 +92,28 @@ const render = (): void => {
         const missing = tasks !== null && !task;
         return h('div', {
           class: `srow ${missing ? 'missing' : ''}`.trim(),
-          title: missing ? `${name} is no longer defined in ${scope.name}` : `${name} — open in the mise panel`,
+          title: missing ? `${name} nie jest już zdefiniowane w ${scope.name}` : `${name} — otwórz w panelu mise`,
           on: { click: openPanel },
         },
         h('span', { html: icon.pinFilled, style: { display: 'contents' } }),
         h('span', { class: 'name mono' }, name),
-        h('span', { class: 'desc trunc' }, missing ? 'not defined here' : task?.description ?? ''),
+        h('span', { class: 'desc trunc' }, missing ? 'nie zdefiniowano tutaj' : task?.description ?? ''),
         h('span', { class: 'tail' },
-          task ? h('span', { class: `dot k-${task.source.kind}`, title: task.source.label ?? 'computed' }) : null,
+          task ? h('span', { class: `dot k-${task.source.kind}`, title: task.source.label ?? 'wyliczone' }) : null,
           h('button', {
             class: 'iconbtn',
-            title: `Unpin ${name}`,
-            attrs: { 'aria-label': `Unpin ${name}` },
+            title: `Odepnij ${name}`,
+            attrs: { 'aria-label': `Odepnij ${name}` },
             html: icon.x,
             on: { click: (event) => { event.stopPropagation(); unpin(name); } },
           }),
         ),
         );
       }),
-      tasksError ? note(icon.alert, `Tasks not read: ${tasksError}`, 'warn') : null,
+      tasksError ? note(icon.alert, `Nie odczytano zadań: ${tasksError}`, 'warn') : null,
       h('div', { class: 'sfoot' },
         h('span', { class: 'trunc mono' }, scope.branch ? `${scope.name} · ${scope.branch}` : scope.name),
-        openButton('Open mise'),
+        openButton('Otwórz mise'),
       ),
     );
   }

@@ -1,19 +1,19 @@
 {
-  "name": "openchamber-mise-inspector",
-  "version": "0.3.0",
-  "description": "Read-only mise inspector: the active checkout's tasks, tools and config provenance, with pinned tasks in Work Status",
+  "name": "openchamber-mise-inspector-pl",
+  "version": "0.4.0",
+  "description": "Polska wersja inspektora mise: zadania, narzędzia i pochodzenie konfiguracji aktywnego katalogu, z przypiętymi zadaniami w Work Status",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "author": "Brian Morin (https://codeberg.org/brahn)",
-  "homepage": "https://codeberg.org/brahn/openchamber-kit/src/branch/main/mods/mise",
+  "author": "Brian Morin (https://codeberg.org/brahn); polska adaptacja: jacek-schefler",
+  "homepage": "https://github.com/jacek-schefler/openchamber-kit-pl/tree/main/mods/mise",
   "repository": {
     "type": "git",
-    "url": "https://codeberg.org/brahn/openchamber-kit.git",
+    "url": "https://github.com/jacek-schefler/openchamber-kit-pl.git",
     "directory": "mods/mise"
   },
   "bugs": {
-    "url": "https://codeberg.org/brahn/openchamber-kit/issues"
+    "url": "https://github.com/jacek-schefler/openchamber-kit-pl/issues"
   },
   "keywords": [
     "openchamber",
@@ -21,7 +21,8 @@
     "mise",
     "mise-en-place",
     "tasks",
-    "opencode"
+    "opencode",
+    "polski"
   ],
   "openchamber": {
     "apiVersion": 1,
@@ -31,13 +32,13 @@
     "contributes": {
       "panel": {
         "id": "mise-inspector",
-        "name": "mise",
+        "name": "mise PL",
         "icon": "icon.svg",
         "entry": "panel/index.html"
       },
       "statusSection": {
         "entry": "status/index.html",
-        "title": "Pinned mise tasks",
+        "title": "Przypięte zadania mise",
         "height": 96,
         "requiresProject": true
       },

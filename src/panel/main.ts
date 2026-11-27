@@ -36,7 +36,7 @@ const expanded = new Set<string>();
 let flashTask: string | null = null;
 
 const TASKS_SHOWN = 30;
-const KIND_LABEL: Record<SourceKind, string> = { global: 'global', parent: 'parent', root: 'checkout', local: 'subfolder', other: 'other', computed: 'computed' };
+const KIND_LABEL: Record<SourceKind, string> = { global: 'globalny', parent: 'nadrzędny', root: 'projekt', local: 'podfolder', other: 'inny', computed: 'wyliczone' };
 
 // ---- data ------------------------------------------------------------------
 const canonical = (): string | null => (view.kind === 'ready' ? view.data.scope.directory : null);
@@ -77,7 +77,7 @@ const togglePin = (name: string): void => {
     if (canonical() === scopeDir) { pins = next; render(); }
   }).catch((error: unknown) => {
     if (canonical() === scopeDir) { pins = before; render(); }
-    void host.toast({ kind: 'error', message: error instanceof Error ? error.message : 'Could not save the pin.' });
+    void host.toast({ kind: 'error', message: error instanceof Error ? error.message : 'Nie udało się zapisać przypięcia.' });
   });
 };
 
@@ -114,13 +114,13 @@ const eyebrow = (markup: string, label: string, count?: number | string) => h('d
 const dot = (kind: SourceKind) => h('span', { class: `dot k-${kind}`, attrs: { 'aria-hidden': 'true' } });
 
 const PROBLEM_TITLES: Record<SectionError['code'], string> = {
-  'safe-mode-refused': 'Not read: safe mode refused this config',
-  untrusted: 'Not read: config is untrusted',
-  'parse-error': 'Not read: config has an error',
-  timeout: 'Not read: mise timed out',
-  'output-too-large': 'Not read: output too large',
-  'bad-json': 'Not read: unexpected mise output',
-  'mise-failed': 'Not read: mise failed',
+  'safe-mode-refused': 'Nie odczytano: tryb bezpieczny odrzucił tę konfigurację',
+  untrusted: 'Nie odczytano: konfiguracja nie jest zaufana',
+  'parse-error': 'Nie odczytano: konfiguracja ma błąd',
+  timeout: 'Nie odczytano: mise przekroczył limit czasu',
+  'output-too-large': 'Nie odczytano: zbyt dużo danych wyjściowych',
+  'bad-json': 'Nie odczytano: nieoczekiwany wynik mise',
+  'mise-failed': 'Nie odczytano: mise zawiódł',
 };
 
 const sectionProblem = (error: SectionError) => h('div', { class: `problem ${error.code === 'safe-mode-refused' ? '' : 'error'}`.trim() },
@@ -140,15 +140,15 @@ const heroTile = (data: Inspection) => {
     h('div', { class: 'trunc' },
       h('h1', { class: 'trunc', title: scope.root }, scope.name),
       h('div', { class: 'meta' },
-        scope.branch ? h('span', { class: 'chip', title: 'Branch' }, svg(icon.branch), h('span', { class: 'trunc' }, scope.branch)) : null,
-        scope.kind === 'mise' ? h('span', { class: 'chip', title: 'Not a git checkout: the root is the highest folder here with its own mise config' }, svg(icon.folder), 'mise project') : null,
-        scope.linkedWorktree ? h('span', { class: 'chip t-info', title: 'A linked git worktree. Its pins are separate from the main checkout.' }, 'worktree') : null,
-        scope.directory !== scope.root ? h('span', { class: 'chip t-primary', title: 'Inspecting a folder inside the checkout' }, 'subfolder') : null,
+        scope.branch ? h('span', { class: 'chip', title: 'Gałąź' }, svg(icon.branch), h('span', { class: 'trunc' }, scope.branch)) : null,
+        scope.kind === 'mise' ? h('span', { class: 'chip', title: 'To nie jest repozytorium git: katalog główny to najwyżej położony folder z własną konfiguracją mise' }, svg(icon.folder), 'projekt mise') : null,
+        scope.linkedWorktree ? h('span', { class: 'chip t-info', title: 'Podłączony worktree git. Jego przypięcia są oddzielne od głównego katalogu.' }, 'worktree') : null,
+        scope.directory !== scope.root ? h('span', { class: 'chip t-primary', title: 'Sprawdzanie folderu wewnątrz katalogu projektu' }, 'podfolder') : null,
       ),
       h('div', { class: 'path mono trunc', title: scope.directory }, scope.label),
     ),
     h('div', { class: 'actions' },
-      iconButton(icon.refresh, refreshing ? 'Refreshing…' : 'Refresh', () => { void load(); }, refreshing ? 'spin' : ''),
+      iconButton(icon.refresh, refreshing ? 'Odświeżanie…' : 'Odśwież', () => { void load(); }, refreshing ? 'spin' : ''),
     ),
   );
 };
@@ -161,7 +161,7 @@ const statsTile = (data: Inspection) => {
   const untrusted = configs?.filter((config) => config.trust === 'untrusted').length ?? 0;
   const stat = (target: string, value: number | null, label: string, note: string | null) => h('button', {
     class: `stat ${value === null ? 'failed' : ''}`.trim(),
-    title: value === null ? `${label}: not read` : `Jump to ${label.toLowerCase()}`,
+    title: value === null ? `${label}: nie odczytano` : `Przejdź do ${label.toLowerCase()}`,
     on: { click: () => root.querySelector(`.${target}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }) },
   },
   h('div', { class: 'stat-num' }, value === null ? '—' : String(value)),
@@ -169,9 +169,9 @@ const statsTile = (data: Inspection) => {
   );
   return h('section', { class: 'tile flush stats-tile span-all' },
     h('div', { class: 'stats' },
-      stat('tasks-tile', tasks ? tasks.filter((task) => !task.hidden).length : null, 'Tasks', null),
-      stat('tools-tile', tools ? tools.length : null, 'Tools', missing ? `${missing} missing` : null),
-      stat('configs-tile', configs ? configs.length : null, 'Configs', untrusted ? `${untrusted} untrusted` : null),
+      stat('tasks-tile', tasks ? tasks.filter((task) => !task.hidden).length : null, 'Zadania', null),
+      stat('tools-tile', tools ? tools.length : null, 'Narzędzia', missing ? `brakuje: ${missing}` : null),
+      stat('configs-tile', configs ? configs.length : null, 'Konfiguracje', untrusted ? `niezaufane: ${untrusted}` : null),
     ),
   );
 };
@@ -182,15 +182,15 @@ const pinnedTile = (data: Inspection) => {
   let body: HTMLElement;
   if (pinsError) body = sectionProblem({ code: 'mise-failed', message: pinsError, detail: null });
   else if (!pins.length) {
-    body = h('div', { class: 'hint' }, 'Pin tasks with ', h('span', { html: icon.pin, style: { display: 'inline-flex', width: '12px', 'vertical-align': '-2px' } }),
-      ' below to keep them here and in Work Status. Pins belong to this checkout only.');
+    body = h('div', { class: 'hint' }, 'Przypnij zadania ', h('span', { html: icon.pin, style: { display: 'inline-flex', width: '12px', 'vertical-align': '-2px' } }),
+      ' poniżej, aby widzieć je tutaj i w Work Status. Przypięcia dotyczą tylko tego katalogu.');
   } else {
     body = h('div', { class: 'pins' }, ...pins.map((name) => {
       const task = byName.get(name);
       const missing = tasks !== null && !task;
       return h('div', {
         class: `pin ${missing ? 'missing' : ''}`.trim(),
-        title: missing ? `${name} is pinned but no longer defined here` : `Show ${name}`,
+        title: missing ? `${name} jest przypięte, ale nie jest już tu zdefiniowane` : `Pokaż ${name}`,
         attrs: { role: 'button', tabindex: '0' },
         on: {
           click: () => { if (!missing) reveal(name); },
@@ -200,24 +200,24 @@ const pinnedTile = (data: Inspection) => {
       svg(icon.pinFilled),
       h('div', { class: 'trunc' },
         h('div', { class: 'name mono trunc' }, name),
-        h('div', { class: 'desc trunc' }, missing ? 'not defined in this checkout' : task?.description || (tasks ? 'no description' : 'tasks not read')),
+        h('div', { class: 'desc trunc' }, missing ? 'nie zdefiniowano w tym katalogu' : task?.description || (tasks ? 'brak opisu' : 'nie odczytano zadań')),
       ),
-      iconButton(icon.x, `Unpin ${name}`, () => togglePin(name)),
+      iconButton(icon.x, `Odepnij ${name}`, () => togglePin(name)),
       );
     }));
   }
-  return h('section', { class: 'tile pinned span-all' }, eyebrow(icon.pin, 'Pinned', pins.length || undefined), body);
+  return h('section', { class: 'tile pinned span-all' }, eyebrow(icon.pin, 'Przypięte', pins.length || undefined), body);
 };
 
 const scriptBlock = (task: Task) => {
-  if (task.file) return h('pre', { class: 'script mono' }, h('span', { class: 'p' }, '# '), 'file task: the file is the script');
+  if (task.file) return h('pre', { class: 'script mono' }, h('span', { class: 'p' }, '# '), 'zadanie plikowe: plik jest skryptem');
   if (!task.run.length) return null;
   const pre = h('pre', { class: 'script mono' });
   task.run.forEach((line, index) => {
     if (index) pre.append('\n');
     pre.append(h('span', { class: 'p' }, '$ '), line);
   });
-  if (task.runTruncated) pre.append('\n', h('span', { class: 'p' }, '… truncated'));
+  if (task.runTruncated) pre.append('\n', h('span', { class: 'p' }, '… skrócono'));
   return pre;
 };
 
@@ -235,22 +235,22 @@ const taskItem = (task: Task) => {
     attrs: { role: 'button', tabindex: '0', 'aria-expanded': String(open) },
     on: { click: toggle, keydown: (event) => { if ((event as KeyboardEvent).key === 'Enter') toggle(); } },
   },
-  iconButton(pinned ? icon.pinFilled : icon.pin, pinned ? `Unpin ${task.name}` : `Pin ${task.name}`, () => togglePin(task.name), `pinbtn ${pinned ? 'on' : ''}`),
+  iconButton(pinned ? icon.pinFilled : icon.pin, pinned ? `Odepnij ${task.name}` : `Przypnij ${task.name}`, () => togglePin(task.name), `pinbtn ${pinned ? 'on' : ''}`),
   h('span', { class: 'task-name mono' }, task.name),
   h('span', { class: 'task-desc trunc' }, task.description),
   h('span', { class: 'task-tail' },
-    h('span', { class: `dot k-${task.source.kind}`, title: `${KIND_LABEL[task.source.kind]} · ${task.source.label ?? 'computed'}` }),
+    h('span', { class: `dot k-${task.source.kind}`, title: `${KIND_LABEL[task.source.kind]} · ${task.source.label ?? 'wyliczone'}` }),
     h('span', { class: 'chev', html: icon.chevron }),
   ),
   ),
   open ? h('div', { class: 'task-body' },
     task.description.length > 56 ? h('div', { class: 'task-full' }, task.description) : null,
     h('dl', { class: 'kv' },
-      h('dt', null, 'source'), h('dd', { class: `k-${task.source.kind}` }, dot(task.source.kind), h('span', { class: 'mono trunc', title: task.source.path ?? '' }, task.source.label ?? 'computed by mise')),
-      task.dir && task.dir !== '.' ? h('dt', null, 'runs in') : null, task.dir && task.dir !== '.' ? h('dd', { class: 'mono' }, task.dir) : null,
-      task.aliases.length ? h('dt', null, 'aliases') : null, task.aliases.length ? chips(task.aliases) : null,
-      task.depends.length ? h('dt', null, 'depends') : null, task.depends.length ? chips(task.depends) : null,
-      task.hidden ? h('dt', null, 'hidden') : null, task.hidden ? h('dd', null, 'yes — not listed by mise tasks by default') : null,
+      h('dt', null, 'źródło'), h('dd', { class: `k-${task.source.kind}` }, dot(task.source.kind), h('span', { class: 'mono trunc', title: task.source.path ?? '' }, task.source.label ?? 'wyliczone przez mise')),
+      task.dir && task.dir !== '.' ? h('dt', null, 'katalog') : null, task.dir && task.dir !== '.' ? h('dd', { class: 'mono' }, task.dir) : null,
+      task.aliases.length ? h('dt', null, 'aliasy') : null, task.aliases.length ? chips(task.aliases) : null,
+      task.depends.length ? h('dt', null, 'zależy od') : null, task.depends.length ? chips(task.depends) : null,
+      task.hidden ? h('dt', null, 'ukryte') : null, task.hidden ? h('dd', null, 'tak — domyślnie nie jest wyświetlane przez mise tasks') : null,
     ),
     scriptBlock(task),
   ) : null,
@@ -266,27 +266,27 @@ const tasksTile = (section: Section<Task[]> | undefined) => {
   const shown = showAllTasks || needle ? matches : matches.slice(0, TASKS_SHOWN);
 
   const search = h('label', { class: 'search' }, svg(icon.search), h('input', {
-    attrs: { type: 'search', placeholder: 'Filter tasks', 'aria-label': 'Filter tasks', value: filter, 'data-focus': 'filter', spellcheck: 'false' },
+    attrs: { type: 'search', placeholder: 'Filtruj zadania', 'aria-label': 'Filtruj zadania', value: filter, 'data-focus': 'filter', spellcheck: 'false' },
     on: { input: (event) => { filter = (event.target as HTMLInputElement).value; render(); } },
   }));
 
   let body: HTMLElement;
   if (section && !section.ok) body = sectionProblem(section.error);
-  else if (!all.length) body = h('div', { class: 'none' }, 'No tasks defined for this checkout.');
+  else if (!all.length) body = h('div', { class: 'none' }, 'Brak zadań zdefiniowanych w tym katalogu.');
   else {
     body = h('div', null,
-      shown.length ? h('div', { class: 'tasks' }, ...shown.map(taskItem)) : h('div', { class: 'none' }, `No task matches “${filter}”.`),
+      shown.length ? h('div', { class: 'tasks' }, ...shown.map(taskItem)) : h('div', { class: 'none' }, `Żadne zadanie nie pasuje do „${filter}”.`),
       h('div', { class: 'list-foot' },
         !needle && !showAllTasks && matches.length > TASKS_SHOWN
-          ? h('button', { class: 'btn ghost', on: { click: () => { showAllTasks = true; render(); } } }, `Show all ${matches.length}`) : null,
+          ? h('button', { class: 'btn ghost', on: { click: () => { showAllTasks = true; render(); } } }, `Pokaż wszystkie (${matches.length})`) : null,
         hiddenCount ? h('button', { class: 'btn ghost', on: { click: () => { showHidden = !showHidden; render(); } } },
-          showHidden ? `Hide ${hiddenCount} hidden` : `Show ${hiddenCount} hidden`) : null,
+          showHidden ? `Ukryj ${hiddenCount} ukrytych` : `Pokaż ${hiddenCount} ukrytych`) : null,
       ),
     );
   }
   return h('section', { class: 'tile tasks-tile span-all' },
     h('div', { class: 'tile-head' },
-      h('span', { class: 'eyebrow' }, svg(icon.terminal), 'Tasks'),
+      h('span', { class: 'eyebrow' }, svg(icon.terminal), 'Zadania'),
       all.length ? h('span', { class: 'count' }, needle ? `${matches.length}/${all.length}` : String(all.length - hiddenCount)) : null,
       all.length ? search : null,
     ),
@@ -298,56 +298,56 @@ const toolsTile = (section: Section<Tool[]> | undefined) => {
   const tools = sectionData(section) ?? [];
   let body: HTMLElement;
   if (section && !section.ok) body = sectionProblem(section.error);
-  else if (!tools.length) body = h('div', { class: 'none' }, 'No tools requested here.');
+  else if (!tools.length) body = h('div', { class: 'none' }, 'Brak wymaganych narzędzi tutaj.');
   else {
     body = h('div', { class: 'tools' }, ...tools.map((tool) => {
       const state = !tool.installed ? 'missing' : tool.active ? 'active' : 'installed';
       const requested = tool.requested && tool.requested !== tool.version ? tool.requested : null;
-      return h('div', { class: `tool k-${tool.source.kind}`, title: `${tool.name} ${tool.version} · ${tool.source.label ?? 'computed'}${requested ? ` · requested ${requested}` : ''}` },
+      return h('div', { class: `tool k-${tool.source.kind}`, title: `${tool.name} ${tool.version} · ${tool.source.label ?? 'wyliczone'}${requested ? ` · żądane ${requested}` : ''}` },
         h('div', { class: 'tool-name' }, dot(tool.source.kind), h('span', { class: 'trunc' }, tool.name),
           requested ? h('span', { class: 'tool-req mono trunc' }, `@${requested}`) : null),
         h('div', { class: 'tool-ver mono trunc' }, tool.version),
-        h('div', { class: `tool-state ${state}` }, state === 'missing' ? 'not installed' : state),
+        h('div', { class: `tool-state ${state}` }, state === 'missing' ? 'nie zainstalowano' : state === 'active' ? 'aktywne' : 'zainstalowano'),
       );
     }));
   }
-  return h('section', { class: 'tile tools-tile' }, eyebrow(icon.box, 'Tools', tools.length || undefined), body);
+  return h('section', { class: 'tile tools-tile' }, eyebrow(icon.box, 'Narzędzia', tools.length || undefined), body);
 };
 
 const configsTile = (section: Section<ConfigFile[]> | undefined) => {
   const configs = sectionData(section) ?? [];
   let body: HTMLElement;
   if (section && !section.ok) body = sectionProblem(section.error);
-  else if (!configs.length) body = h('div', { class: 'none' }, 'No mise config applies here.');
+  else if (!configs.length) body = h('div', { class: 'none' }, 'Brak konfiguracji mise dla tego katalogu.');
   else {
     body = h('ol', { class: 'chain' }, ...configs.map((config) => h('li', { class: `k-${config.source.kind}` },
       dot(config.source.kind),
       h('div', { class: 'trunc' },
-        h('div', { class: 'cfg-path mono trunc', title: config.source.path ?? '' }, config.source.label ?? 'computed'),
+        h('div', { class: 'cfg-path mono trunc', title: config.source.path ?? '' }, config.source.label ?? 'wyliczone'),
         h('div', { class: 'cfg-meta' },
           h('span', { class: 'badge' }, KIND_LABEL[config.source.kind]),
-          config.trust === 'untrusted' ? h('span', { class: 'badge warn', title: 'Not trusted by mise. Read anyway because safe mode cannot run its code.' }, 'untrusted') : null,
-          config.trust === 'ignored' ? h('span', { class: 'badge warn', title: 'On mise’s ignore list' }, 'ignored') : null,
-          config.trust === 'trusted' && config.source.kind !== 'global' ? h('span', { class: 'badge ok' }, 'trusted') : null,
+          config.trust === 'untrusted' ? h('span', { class: 'badge warn', title: 'Nie zaufane przez mise. Odczytano mimo to, ponieważ tryb bezpieczny nie uruchamia jego kodu.' }, 'niezaufane') : null,
+          config.trust === 'ignored' ? h('span', { class: 'badge warn', title: 'Na liście ignorowanych mise' }, 'ignorowane') : null,
+          config.trust === 'trusted' && config.source.kind !== 'global' ? h('span', { class: 'badge ok' }, 'zaufane') : null,
         ),
         config.tools.length ? h('div', { class: 'cfg-tools trunc' }, config.tools.join(' · ')) : null,
       ),
     )));
   }
-  return h('section', { class: 'tile configs-tile' }, eyebrow(icon.layers, 'Config chain', configs.length || undefined), body);
+  return h('section', { class: 'tile configs-tile' }, eyebrow(icon.layers, 'Łańcuch konfiguracji', configs.length || undefined), body);
 };
 
 const footTile = (data: Inspection) => h('section', { class: 'tile foot span-all' },
   h('div', { class: 'foot-row' },
-    h('span', { class: 'safe', title: 'Every read runs with MISE_SAFE=1 and MISE_AUTO_INSTALL=0. Project [env], [vars], hooks, _.source and path: tools are skipped; templates that need exec() or file reads make mise refuse instead.' },
-      svg(icon.shield), 'Safe mode · read-only'),
+    h('span', { class: 'safe', title: 'Każdy odczyt działa z MISE_SAFE=1 i MISE_AUTO_INSTALL=0. Pomijane są [env], [vars], hooki, _.source oraz narzędzia path:; szablony wymagające exec() lub odczytu plików powodują odrzucenie przez mise.' },
+      svg(icon.shield), 'Tryb bezpieczny · tylko do odczytu'),
     h('span', { class: 'mono', title: data.mise.path }, `mise ${data.mise.version ?? '?'}`),
-    data.mise.via === 'fallback' ? h('span', { class: 'chip t-warning', title: `Not on the service PATH; found at ${data.mise.path}` }, 'found outside PATH') : null,
+    data.mise.via === 'fallback' ? h('span', { class: 'chip t-warning', title: `Nie ma go w PATH usługi; znaleziono: ${data.mise.path}` }, 'znaleziono poza PATH') : null,
     h('span', { class: 'grow' }),
     h('span', { class: 'mono' }, `${data.elapsedMs} ms`),
   ),
   h('div', { class: 'foot-row' },
-    'Project env, hooks and path: tools are not evaluated, and env values are never read.',
+    'Zmienne środowiskowe projektu, hooki i narzędzia path: nie są wykonywane, a wartości env nigdy nie są odczytywane.',
   ),
   h('div', { class: 'legend' }, ...(['global', 'parent', 'root', 'local', 'other'] as SourceKind[]).map((kind) => h('span', null, dot(kind), KIND_LABEL[kind]))),
 );
@@ -378,8 +378,8 @@ const problemPage = (problem: Problem) => statePage(
   problem.title,
   problem.message,
   problem.code === 'invalid-scope' ? '' : 'warn',
-  problem.searched?.length ? h('details', null, h('summary', null, `Looked in ${problem.searched.length} places`), h('pre', { class: 'mono' }, problem.searched.join('\n'))) : null,
-  problem.code === 'invalid-scope' ? null : h('button', { class: 'btn', on: { click: () => { void load(); } } }, svg(icon.refresh), 'Try again'),
+  problem.searched?.length ? h('details', null, h('summary', null, `Sprawdzono ${problem.searched.length} lokalizacji`), h('pre', { class: 'mono' }, problem.searched.join('\n'))) : null,
+  problem.code === 'invalid-scope' ? null : h('button', { class: 'btn', on: { click: () => { void load(); } } }, svg(icon.refresh), 'Spróbuj ponownie'),
 );
 
 // ---- render ----------------------------------------------------------------
@@ -389,7 +389,7 @@ const render = (): void => {
   const selection = focusKey ? [active!.selectionStart, active!.selectionEnd] as const : null;
 
   let content: HTMLElement;
-  if (view.kind === 'empty') content = statePage(icon.knife, 'No project open', 'Open a project or worktree and its mise tasks, tools and config show here.', '');
+  if (view.kind === 'empty') content = statePage(icon.knife, 'Brak otwartego projektu', 'Otwórz projekt lub worktree — pojawią się tu jego zadania, narzędzia i konfiguracja mise.', '');
   else if (view.kind === 'loading') content = skeleton();
   else if (view.kind === 'problem') content = problemPage(view.problem);
   else {
