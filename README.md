@@ -4,7 +4,7 @@ Extensions for [OpenChamber](https://openchamber.dev), each one self-contained a
 
 | Extension | What it does | Install URL |
 | --- | --- | --- |
-| [mise inspector](mods/mise/) | The project's [mise](https://mise.jdx.dev) tasks, tools and config files in a bento panel, with pinned tasks in Work Status. Read-only, in mise's safe mode | `https://codeberg.org/brahn/openchamber-kit.git#mise-inspector` |
+| [mise inspector (polski fork)](mods/mise/) | The project's [mise](https://mise.jdx.dev) tasks, tools and config files in a bento panel, with pinned tasks in Work Status. Read-only, in mise's safe mode. Polish UI; extension id and safety rules unchanged | `https://github.com/jacek-schefler/openchamber-kit-pl.git#mise-inspector` |
 
 ## Installing
 

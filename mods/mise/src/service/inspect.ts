@@ -61,19 +61,19 @@ const sectionError = (code: SectionError['code'], message: string, result?: RunR
 
 /** Maps a finished mise run onto a clear section failure, or null when it succeeded. */
 export const classify = (result: RunResult): SectionError | null => {
-  if (result.timedOut) return sectionError('timeout', `mise did not finish within ${MISE_TIMEOUT_MS / 1000}s and was stopped.`, result);
-  if (result.overflow) return sectionError('output-too-large', `mise printed more than ${MISE_MAX_BYTES / 1024 / 1024} MB and was stopped.`, result);
-  if (result.spawnError) return sectionError('mise-failed', `mise could not be started: ${result.spawnError}`);
+  if (result.timedOut) return sectionError('timeout', `mise nie zakończył się w ciągu ${MISE_TIMEOUT_MS / 1000} s i został zatrzymany.`, result);
+  if (result.overflow) return sectionError('output-too-large', `mise wypisał więcej niż ${MISE_MAX_BYTES / 1024 / 1024} MB i został zatrzymany.`, result);
+  if (result.spawnError) return sectionError('mise-failed', `Nie udało się uruchomić mise: ${result.spawnError}`);
   if (result.code === 0) return null;
   const err = result.stderr;
   if (/disabled in safe mode/i.test(err)) {
     return sectionError('safe-mode-refused',
-      'Safe mode refused part of this config (a template calls exec() or reads files), so mise stopped. Nothing was run, and the inspector does not retry outside safe mode.',
+      'Tryb bezpieczny odrzucił część konfiguracji (szablon wywołuje exec() lub czyta pliki), więc mise zatrzymał się. Nic nie zostało uruchomione i inspektor nie ponawia próby poza trybem bezpiecznym.',
       result);
   }
-  if (/are not trusted/i.test(err)) return sectionError('untrusted', 'mise refused an untrusted config even in safe mode.', result);
-  if (/error parsing config file/i.test(err)) return sectionError('parse-error', 'mise could not parse a config file.', result);
-  return sectionError('mise-failed', `mise exited with code ${result.code}.`, result);
+  if (/are not trusted/i.test(err)) return sectionError('untrusted', 'mise odrzucił niezaufaną konfigurację nawet w trybie bezpiecznym.', result);
+  if (/error parsing config file/i.test(err)) return sectionError('parse-error', 'mise nie mógł przetworzyć pliku konfiguracji.', result);
+  return sectionError('mise-failed', `mise zakończył się kodem ${result.code}.`, result);
 };
 
 const parse = <T>(result: RunResult, map: (raw: unknown) => T): Section<T> => {
@@ -81,7 +81,7 @@ const parse = <T>(result: RunResult, map: (raw: unknown) => T): Section<T> => {
   if (failure) return { ok: false, error: failure };
   let raw: unknown;
   try { raw = JSON.parse(result.stdout || 'null'); } catch {
-    return { ok: false, error: sectionError('bad-json', 'mise answered with output that is not JSON.', result) };
+    return { ok: false, error: sectionError('bad-json', 'mise odpowiedział danymi, które nie są JSON-em.', result) };
   }
   try { return { ok: true, data: map(raw) }; } catch (error) {
     return { ok: false, error: sectionError('bad-json', String((error as Error).message ?? error), result) };

@@ -112,9 +112,9 @@ const answer = (body: unknown, status = 200) => `async (req) => req.path === '/p
 
 const refused = {
   ...data,
-  tools: { ok: false, error: { code: 'safe-mode-refused', message: 'Safe mode refused part of this config (a template calls exec() or reads files), so mise stopped. Nothing was run, and the inspector does not retry outside safe mode.', detail: 'error parsing config file: ~/src/demo-api/.tool-versions\nerror: exec() is disabled in safe mode (MISE_SAFE=1)' } },
+  tools: { ok: false, error: { code: 'safe-mode-refused', message: 'Tryb bezpieczny odrzucił część konfiguracji (szablon wywołuje exec() lub czyta pliki), więc mise zatrzymał się. Nic nie zostało uruchomione i inspektor nie ponawia próby poza trybem bezpiecznym.', detail: 'error parsing config file: ~/src/demo-api/.tool-versions\nerror: exec() is disabled in safe mode (MISE_SAFE=1)' } },
 };
-const noMise = { error: { code: 'no-mise', message: 'mise was not found by the OpenChamber service. Install it, or make sure it is on the PATH OpenChamber starts with.', searched: ['/usr/bin/mise', '/bin/mise', '/opt/homebrew/bin/mise', '/usr/local/bin/mise', '~/.local/bin/mise'] } };
+const noMise = { error: { code: 'no-mise', message: 'Usługa OpenChamber nie znalazła mise. Zainstaluj go albo upewnij się, że jest w PATH, z którym startuje OpenChamber.', searched: ['/usr/bin/mise', '/bin/mise', '/opt/homebrew/bin/mise', '/usr/local/bin/mise', '~/.local/bin/mise'] } };
 
 const [panel, status] = await Promise.all([bundle(join(mod, 'src/panel/main.ts')), bundle(join(mod, 'src/status/main.ts'))]);
 const openBuild = "[...document.querySelectorAll('.task-row')].find((row) => row.textContent.includes('build'))?.click()";

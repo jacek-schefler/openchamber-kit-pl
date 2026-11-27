@@ -50,29 +50,29 @@ const fail = (code: Failure['error']['code'], message: string): { ok: false; fai
  */
 export const resolveScope = async (input: unknown, ctx: GitEnv): Promise<{ ok: true; scope: Scope } | { ok: false; failure: Failure }> => {
   if (typeof input !== 'string' || input.length === 0 || input.length > 4096 || input.includes('\0')) {
-    return fail('bad-request', 'No directory was given.');
+    return fail('bad-request', 'Nie podano katalogu.');
   }
-  if (!isAbsolute(input)) return fail('invalid-scope', 'The directory must be an absolute path.');
+  if (!isAbsolute(input)) return fail('invalid-scope', 'Katalog musi być ścieżką bezwzględną.');
 
   let directory: string;
   try {
     directory = await realpath(input);
-    if (!(await stat(directory)).isDirectory()) return fail('invalid-scope', 'That path is not a directory.');
+    if (!(await stat(directory)).isDirectory()) return fail('invalid-scope', 'Ta ścieżka nie jest katalogiem.');
   } catch {
-    return fail('invalid-scope', 'That directory does not exist on the OpenChamber server.');
+    return fail('invalid-scope', 'Ten katalog nie istnieje na serwerze OpenChamber.');
   }
-  if (directory.split(sep).includes('.git')) return fail('invalid-scope', 'That directory is inside a .git folder.');
+  if (directory.split(sep).includes('.git')) return fail('invalid-scope', 'Ten katalog znajduje się wewnątrz folderu .git.');
 
   const gitOptions = { cwd: directory, env: ctx.env, timeoutMs: 5_000, maxBytes: 64 * 1024 };
   const parsed = await run(ctx.git, ['rev-parse', '--path-format=absolute', '--show-toplevel', '--git-dir', '--git-common-dir'], gitOptions);
-  if (parsed.spawnError) return fail('no-git', `git could not be started: ${parsed.spawnError}`);
-  if (parsed.timedOut) return fail('invalid-scope', 'git did not answer in time for this directory.');
+  if (parsed.spawnError) return fail('no-git', `Nie udało się uruchomić git: ${parsed.spawnError}`);
+  if (parsed.timedOut) return fail('invalid-scope', 'git nie odpowiedział w czasie dla tego katalogu.');
   if (parsed.code !== 0) {
     const tail = stderrTail(parsed.stderr) ?? '';
-    if (!/not a git repository/i.test(tail)) return fail('invalid-scope', `git could not read this directory: ${tail || `exit ${parsed.code}`}`);
+    if (!/not a git repository/i.test(tail)) return fail('invalid-scope', `git nie odczytał tego katalogu: ${tail || `kod ${parsed.code}`}`);
     const project = await findMiseProject(directory, ctx.home);
     if (!project) {
-      return fail('invalid-scope', 'This directory is not in a git checkout and no folder above it (inside your home folder) has its own mise config, so mise inspection is off here.');
+      return fail('invalid-scope', 'Ten katalog nie leży w repozytorium git i żaden folder powyżej (w Twoim katalogu domowym) nie ma własnej konfiguracji mise, więc sprawdzanie mise jest tu wyłączone.');
     }
     return {
       ok: true,
@@ -80,10 +80,10 @@ export const resolveScope = async (input: unknown, ctx: GitEnv): Promise<{ ok: t
     };
   }
   const [top = '', gitDir = '', commonDir = ''] = parsed.stdout.split('\n').map((line) => line.trim());
-  if (!top) return fail('invalid-scope', 'This directory is a bare repository or has no working tree.');
+  if (!top) return fail('invalid-scope', 'Ten katalog jest gołym repozytorium lub nie ma drzewa roboczego.');
 
   const root = await realpath(top).catch(() => top);
-  if (!under(directory, root)) return fail('invalid-scope', 'The directory resolves outside its git checkout.');
+  if (!under(directory, root)) return fail('invalid-scope', 'Katalog wskazuje poza swoje repozytorium git.');
   const [gitReal, commonReal] = await Promise.all([realpath(gitDir).catch(() => gitDir), realpath(commonDir).catch(() => commonDir)]);
 
   let branch: string | null = null;
@@ -91,7 +91,7 @@ export const resolveScope = async (input: unknown, ctx: GitEnv): Promise<{ ok: t
   if (head.code === 0 && head.stdout.trim()) branch = head.stdout.trim();
   else {
     const sha = await run(ctx.git, ['rev-parse', '--short', 'HEAD'], gitOptions);
-    if (sha.code === 0 && sha.stdout.trim()) branch = `detached @ ${sha.stdout.trim()}`;
+    if (sha.code === 0 && sha.stdout.trim()) branch = `odłączony @ ${sha.stdout.trim()}`;
   }
 
   return {

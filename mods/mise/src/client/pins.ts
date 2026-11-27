@@ -34,9 +34,9 @@ export class PinStore {
   async read(directory: string): Promise<{ ok: true; pins: string[] } | { ok: false; message: string }> {
     try {
       const pins = readRecord(await this.host.storage.get(pinKey(directory)), directory);
-      return pins ? { ok: true, pins } : { ok: false, message: 'Saved pins for this checkout are unreadable.' };
+      return pins ? { ok: true, pins } : { ok: false, message: 'Zapisane przypięcia dla tego katalogu są nieczytelne.' };
     } catch {
-      return { ok: false, message: 'Could not read pins from extension storage.' };
+      return { ok: false, message: 'Nie udało się odczytać przypięć z magazynu rozszerzenia.' };
     }
   }
 

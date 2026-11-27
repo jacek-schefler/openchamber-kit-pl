@@ -16,22 +16,22 @@ export type Problem = {
 export type Answer<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
 const HOST_PROBLEMS: Record<string, Omit<Problem, 'code'>> = {
-  NO_SERVICE: { title: 'Local service not allowed', message: 'This extension reads mise through a local service. Allow it in Settings → Extensions.', settings: true },
-  DISABLED: { title: 'Extension paused', message: 'Resume the mise extension in Settings → Extensions.', settings: true },
-  SERVICE_FAILED: { title: 'The mise service did not start', message: 'The local service crashed or never became ready. Try again; if it keeps failing, check Settings → Extensions.' },
-  REQUEST_FAILED: { title: 'No answer from the mise service', message: 'The request was sent but no usable answer came back.' },
-  HOST_TIMEOUT: { title: 'mise took too long', message: 'OpenChamber stopped waiting for the mise service.' },
-  RESPONSE_TOO_LARGE: { title: 'Too much output', message: 'The mise service answered with more than OpenChamber accepts.' },
+  NO_SERVICE: { title: 'Usługa lokalna nie jest dozwolona', message: 'To rozszerzenie czyta mise przez usługę lokalną. Włącz ją w Ustawienia → Rozszerzenia.', settings: true },
+  DISABLED: { title: 'Rozszerzenie wstrzymane', message: 'Wznów rozszerzenie mise w Ustawienia → Rozszerzenia.', settings: true },
+  SERVICE_FAILED: { title: 'Usługa mise nie uruchomiła się', message: 'Usługa lokalna przestała działać lub nigdy nie była gotowa. Spróbuj ponownie; jeśli problem się powtarza, sprawdź Ustawienia → Rozszerzenia.' },
+  REQUEST_FAILED: { title: 'Brak odpowiedzi od usługi mise', message: 'Żądanie zostało wysłane, ale nie wróciła żadna użyteczna odpowiedź.' },
+  HOST_TIMEOUT: { title: 'mise zajął zbyt dużo czasu', message: 'OpenChamber przestał czekać na usługę mise.' },
+  RESPONSE_TOO_LARGE: { title: 'Zbyt dużo danych', message: 'Usługa mise odpowiedziała większą ilością danych, niż OpenChamber akceptuje.' },
 };
 
 const SERVICE_TITLES: Record<string, string> = {
-  'invalid-scope': 'Nothing to inspect here',
-  'bad-request': 'Nothing to inspect here',
-  'no-git': 'git not found',
-  'no-mise': 'mise not found',
-  busy: 'mise is busy',
-  unauthorized: 'Service refused the request',
-  'not-found': 'Unknown operation',
+  'invalid-scope': 'Nie ma tu nic do sprawdzenia',
+  'bad-request': 'Nie ma tu nic do sprawdzenia',
+  'no-git': 'Nie znaleziono git',
+  'no-mise': 'Nie znaleziono mise',
+  busy: 'mise jest zajęty',
+  unauthorized: 'Usługa odrzuciła żądanie',
+  'not-found': 'Nieznana operacja',
 };
 
 const isFailure = (value: unknown): value is Failure => (
@@ -45,15 +45,15 @@ const call = async (host: Host, request: Parameters<Host['serviceRequest']>[0]):
   } catch (error) {
     const code = error instanceof HostRequestError ? error.code : 'HOST_UNAVAILABLE';
     const known = HOST_PROBLEMS[code];
-    return { ok: false, problem: { code, ...(known ?? { title: 'OpenChamber is unavailable', message: error instanceof Error ? error.message : String(error) }) } };
+    return { ok: false, problem: { code, ...(known ?? { title: 'OpenChamber jest niedostępny', message: error instanceof Error ? error.message : String(error) }) } };
   }
   let body: unknown;
   try { body = JSON.parse(result.body); } catch {
-    return { ok: false, problem: { code: 'bad-answer', title: 'Unexpected answer', message: `The mise service answered HTTP ${result.status} with something that is not JSON.` } };
+    return { ok: false, problem: { code: 'bad-answer', title: 'Nieoczekiwana odpowiedź', message: `Usługa mise odpowiedziała HTTP ${result.status} czymś, co nie jest JSON-em.` } };
   }
   if (isFailure(body)) {
     const { code, message, searched } = body.error;
-    return { ok: false, problem: { code, title: SERVICE_TITLES[code] ?? 'mise service error', message, searched } };
+    return { ok: false, problem: { code, title: SERVICE_TITLES[code] ?? 'Błąd usługi mise', message, searched } };
   }
   return { ok: true, data: body };
 };
@@ -63,7 +63,7 @@ export const inspectDirectory = async (host: Host, directory: string, parts: Par
   if (!answer.ok) return answer;
   const data = answer.data as Inspection;
   if (typeof data?.scope?.directory !== 'string' || typeof data?.mise?.path !== 'string') {
-    return { ok: false, problem: { code: 'bad-answer', title: 'Unexpected answer', message: 'The mise service answered in a shape this panel does not understand.' } };
+    return { ok: false, problem: { code: 'bad-answer', title: 'Nieoczekiwana odpowiedź', message: 'Usługa mise odpowiedziała w formie, której ten panel nie rozumie.' } };
   }
   return { ok: true, data };
 };

@@ -1,15 +1,23 @@
-# Changelog
+# Historia zmian
+
+## 0.4.0
+
+- Polska adaptacja forku: panel, sekcja Work Status i komunikaty o błędach po polsku.
+- `lang="pl"` w obu ramkach, nazwa panelu `mise PL` i tytuł sekcji `Przypięte zadania mise`.
+- Identyfikator rozszerzenia `mise-inspector` bez zmian — istniejące przypięcia zostają.
+- Instalacja z forku: `https://github.com/jacek-schefler/openchamber-kit-pl.git#mise-inspector`.
+- Logika inspekcji, tryb bezpieczny i limity bez zmian względem 0.3.0.
 
 ## 0.3.0
 
-- First public release, installable from `https://codeberg.org/brahn/openchamber-kit.git#mise-inspector`.
-- Extension id is now `mise-inspector` (was `mise`). Remove a copy installed under the old id and add it again; pins made under the old id don't carry over.
+- Pierwsze publiczne wydanie, instalowalne z `https://codeberg.org/brahn/openchamber-kit.git#mise-inspector`.
+- Identyfikator rozszerzenia zmieniony na `mise-inspector` (wcześniej `mise`). Należy usunąć kopię zainstalowaną pod starym identyfikatorem i dodać ponownie; przypięcia utworzone pod starym identyfikatorem nie przechodzą.
 
 ## 0.2.0
 
-- Inspects mise projects outside git: a folder inside your home folder whose root has its own mise config, such as a workspace folder holding several repos.
+- Inspekcja projektów mise poza git: folder w katalogu domowym, którego główny katalog ma własną konfigurację mise, np. folder roboczy z kilkoma repozytoriami.
 
 ## 0.1.0
 
-- Panel with tasks, tools and the config chain; pinned tasks in the panel and in Work Status.
-- Every read in mise safe mode, with clear states for refused config, missing mise, folders that can't be inspected and partial failures.
+- Panel z zadaniami, narzędziami i łańcuchem konfiguracji; przypięte zadania w panelu i w Work Status.
+- Każdy odczyt w trybie bezpiecznym mise, z osobnymi stanami dla odrzuconej konfiguracji, braku mise, folderów, których nie można sprawdzić, oraz częściowych błędów.

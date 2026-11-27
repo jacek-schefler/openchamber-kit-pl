@@ -367,33 +367,33 @@ var findMiseProject = async (directory, home) => {
 var fail = (code, message) => ({ ok: false, failure: { error: { code, message } } });
 var resolveScope = async (input, ctx) => {
   if (typeof input !== "string" || input.length === 0 || input.length > 4096 || input.includes("\x00")) {
-    return fail("bad-request", "No directory was given.");
+    return fail("bad-request", "Nie podano katalogu.");
   }
   if (!isAbsolute2(input))
-    return fail("invalid-scope", "The directory must be an absolute path.");
+    return fail("invalid-scope", "Katalog musi być ścieżką bezwzględną.");
   let directory;
   try {
     directory = await realpath(input);
     if (!(await stat(directory)).isDirectory())
-      return fail("invalid-scope", "That path is not a directory.");
+      return fail("invalid-scope", "Ta ścieżka nie jest katalogiem.");
   } catch {
-    return fail("invalid-scope", "That directory does not exist on the OpenChamber server.");
+    return fail("invalid-scope", "Ten katalog nie istnieje na serwerze OpenChamber.");
   }
   if (directory.split(sep).includes(".git"))
-    return fail("invalid-scope", "That directory is inside a .git folder.");
+    return fail("invalid-scope", "Ten katalog znajduje się wewnątrz folderu .git.");
   const gitOptions = { cwd: directory, env: ctx.env, timeoutMs: 5000, maxBytes: 64 * 1024 };
   const parsed = await run(ctx.git, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"], gitOptions);
   if (parsed.spawnError)
-    return fail("no-git", `git could not be started: ${parsed.spawnError}`);
+    return fail("no-git", `Nie udało się uruchomić git: ${parsed.spawnError}`);
   if (parsed.timedOut)
-    return fail("invalid-scope", "git did not answer in time for this directory.");
+    return fail("invalid-scope", "git nie odpowiedział w czasie dla tego katalogu.");
   if (parsed.code !== 0) {
     const tail = stderrTail(parsed.stderr) ?? "";
     if (!/not a git repository/i.test(tail))
-      return fail("invalid-scope", `git could not read this directory: ${tail || `exit ${parsed.code}`}`);
+      return fail("invalid-scope", `git nie odczytał tego katalogu: ${tail || `kod ${parsed.code}`}`);
     const project = await findMiseProject(directory, ctx.home);
     if (!project) {
-      return fail("invalid-scope", "This directory is not in a git checkout and no folder above it (inside your home folder) has its own mise config, so mise inspection is off here.");
+      return fail("invalid-scope", "Ten katalog nie leży w repozytorium git i żaden folder powyżej (w Twoim katalogu domowym) nie ma własnej konfiguracji mise, więc sprawdzanie mise jest tu wyłączone.");
     }
     return {
       ok: true,
@@ -403,10 +403,10 @@ var resolveScope = async (input, ctx) => {
   const [top = "", gitDir = "", commonDir = ""] = parsed.stdout.split(`
 `).map((line) => line.trim());
   if (!top)
-    return fail("invalid-scope", "This directory is a bare repository or has no working tree.");
+    return fail("invalid-scope", "Ten katalog jest gołym repozytorium lub nie ma drzewa roboczego.");
   const root = await realpath(top).catch(() => top);
   if (!under(directory, root))
-    return fail("invalid-scope", "The directory resolves outside its git checkout.");
+    return fail("invalid-scope", "Katalog wskazuje poza swoje repozytorium git.");
   const [gitReal, commonReal] = await Promise.all([realpath(gitDir).catch(() => gitDir), realpath(commonDir).catch(() => commonDir)]);
   let branch = null;
   const head = await run(ctx.git, ["symbolic-ref", "--short", "-q", "HEAD"], gitOptions);
@@ -415,7 +415,7 @@ var resolveScope = async (input, ctx) => {
   else {
     const sha = await run(ctx.git, ["rev-parse", "--short", "HEAD"], gitOptions);
     if (sha.code === 0 && sha.stdout.trim())
-      branch = `detached @ ${sha.stdout.trim()}`;
+      branch = `odłączony @ ${sha.stdout.trim()}`;
   }
   return {
     ok: true,
@@ -604,22 +604,22 @@ var sectionError = (code, message, result) => ({
 });
 var classify = (result) => {
   if (result.timedOut)
-    return sectionError("timeout", `mise did not finish within ${MISE_TIMEOUT_MS / 1000}s and was stopped.`, result);
+    return sectionError("timeout", `mise nie zakończył się w ciągu ${MISE_TIMEOUT_MS / 1000} s i został zatrzymany.`, result);
   if (result.overflow)
-    return sectionError("output-too-large", `mise printed more than ${MISE_MAX_BYTES / 1024 / 1024} MB and was stopped.`, result);
+    return sectionError("output-too-large", `mise wypisał więcej niż ${MISE_MAX_BYTES / 1024 / 1024} MB i został zatrzymany.`, result);
   if (result.spawnError)
-    return sectionError("mise-failed", `mise could not be started: ${result.spawnError}`);
+    return sectionError("mise-failed", `Nie udało się uruchomić mise: ${result.spawnError}`);
   if (result.code === 0)
     return null;
   const err = result.stderr;
   if (/disabled in safe mode/i.test(err)) {
-    return sectionError("safe-mode-refused", "Safe mode refused part of this config (a template calls exec() or reads files), so mise stopped. Nothing was run, and the inspector does not retry outside safe mode.", result);
+    return sectionError("safe-mode-refused", "Tryb bezpieczny odrzucił część konfiguracji (szablon wywołuje exec() lub czyta pliki), więc mise zatrzymał się. Nic nie zostało uruchomione i inspektor nie ponawia próby poza trybem bezpiecznym.", result);
   }
   if (/are not trusted/i.test(err))
-    return sectionError("untrusted", "mise refused an untrusted config even in safe mode.", result);
+    return sectionError("untrusted", "mise odrzucił niezaufaną konfigurację nawet w trybie bezpiecznym.", result);
   if (/error parsing config file/i.test(err))
-    return sectionError("parse-error", "mise could not parse a config file.", result);
-  return sectionError("mise-failed", `mise exited with code ${result.code}.`, result);
+    return sectionError("parse-error", "mise nie mógł przetworzyć pliku konfiguracji.", result);
+  return sectionError("mise-failed", `mise zakończył się kodem ${result.code}.`, result);
 };
 var parse = (result, map) => {
   const failure = classify(result);
@@ -629,7 +629,7 @@ var parse = (result, map) => {
   try {
     raw = JSON.parse(result.stdout || "null");
   } catch {
-    return { ok: false, error: sectionError("bad-json", "mise answered with output that is not JSON.", result) };
+    return { ok: false, error: sectionError("bad-json", "mise odpowiedział danymi, które nie są JSON-em.", result) };
   }
   try {
     return { ok: true, data: map(raw) };
@@ -725,7 +725,7 @@ var parseParts = (value) => {
 };
 var handle = async (req, res) => {
   if (req.headers.authorization !== `Bearer ${token}`)
-    return failure(res, 401, "unauthorized", "Unauthorized.");
+    return failure(res, 401, "unauthorized", "Brak autoryzacji.");
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   if (req.method === "GET" && url.pathname === "/health")
     return send(res, 200, { ok: true });
@@ -736,19 +736,19 @@ var handle = async (req, res) => {
   if (req.method === "GET" && url.pathname === "/inspect") {
     const parts = parseParts(url.searchParams.get("parts"));
     if (!parts)
-      return failure(res, 400, "bad-request", "Unknown part requested.");
+      return failure(res, 400, "bad-request", "Żądano nieznanej części.");
     const git = findGit();
     if (!git)
-      return failure(res, 503, "no-git", "git was not found on the OpenChamber server, so the checkout cannot be identified.");
+      return failure(res, 503, "no-git", "Nie znaleziono git na serwerze OpenChamber, więc nie można rozpoznać katalogu projektu.");
     const scope = await resolveScope(url.searchParams.get("directory"), { git: git.path, env: gitEnv, home });
     if (!scope.ok)
       return send(res, scope.failure.error.code === "bad-request" ? 400 : 422, scope.failure);
     const { mise, searched } = await findMise();
     if (!mise) {
-      return failure(res, 503, "no-mise", "mise was not found by the OpenChamber service. Install it, or make sure it is on the PATH OpenChamber starts with.", { searched });
+      return failure(res, 503, "no-mise", "Usługa OpenChamber nie znalazła mise. Zainstaluj go albo upewnij się, że jest w PATH, z którym startuje OpenChamber.", { searched });
     }
     if (limiter.saturated)
-      return failure(res, 503, "busy", "Too many mise reads are queued. Try again in a moment.");
+      return failure(res, 503, "busy", "Zbyt wiele odczytów mise oczekuje w kolejce. Spróbuj za chwilę.");
     return send(res, 200, await inspect(scope.scope, parts, { mise, env, home, limiter }));
   }
   if (req.method === "POST" && url.pathname === "/pins-changed") {
@@ -758,7 +758,7 @@ var handle = async (req, res) => {
       directory = raw ? JSON.parse(raw).directory : null;
     } catch {}
     if (typeof directory !== "string" || directory.length === 0 || directory.length > 4096) {
-      return failure(res, 400, "bad-request", "directory is required.");
+      return failure(res, 400, "bad-request", "Katalog jest wymagany.");
     }
     try {
       await host.emit("pins", { directory });
@@ -767,12 +767,12 @@ var handle = async (req, res) => {
       return send(res, 200, { ok: false });
     }
   }
-  return failure(res, 404, "not-found", "Not found.");
+  return failure(res, 404, "not-found", "Nie znaleziono.");
 };
 http.createServer((req, res) => {
   handle(req, res).catch((error) => {
     console.error(error);
     if (!res.headersSent)
-      failure(res, 500, "bad-request", "The mise service failed unexpectedly.");
+      failure(res, 500, "bad-request", "Usługa mise zawiódł w nieoczekiwany sposób.");
   });
 }).listen(port, "127.0.0.1");

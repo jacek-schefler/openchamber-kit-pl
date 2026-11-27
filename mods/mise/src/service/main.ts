@@ -72,7 +72,7 @@ const parseParts = (value: string | null): Part[] | null => {
 };
 
 const handle = async (req: http.IncomingMessage, res: http.ServerResponse) => {
-  if (req.headers.authorization !== `Bearer ${token}`) return failure(res, 401, 'unauthorized', 'Unauthorized.');
+  if (req.headers.authorization !== `Bearer ${token}`) return failure(res, 401, 'unauthorized', 'Brak autoryzacji.');
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
 
   if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
@@ -84,16 +84,16 @@ const handle = async (req: http.IncomingMessage, res: http.ServerResponse) => {
 
   if (req.method === 'GET' && url.pathname === '/inspect') {
     const parts = parseParts(url.searchParams.get('parts'));
-    if (!parts) return failure(res, 400, 'bad-request', 'Unknown part requested.');
+    if (!parts) return failure(res, 400, 'bad-request', 'Żądano nieznanej części.');
     const git = findGit();
-    if (!git) return failure(res, 503, 'no-git', 'git was not found on the OpenChamber server, so the checkout cannot be identified.');
+    if (!git) return failure(res, 503, 'no-git', 'Nie znaleziono git na serwerze OpenChamber, więc nie można rozpoznać katalogu projektu.');
     const scope = await resolveScope(url.searchParams.get('directory'), { git: git.path, env: gitEnv, home });
     if (!scope.ok) return send(res, scope.failure.error.code === 'bad-request' ? 400 : 422, scope.failure);
     const { mise, searched } = await findMise();
     if (!mise) {
-      return failure(res, 503, 'no-mise', 'mise was not found by the OpenChamber service. Install it, or make sure it is on the PATH OpenChamber starts with.', { searched });
+      return failure(res, 503, 'no-mise', 'Usługa OpenChamber nie znalazła mise. Zainstaluj go albo upewnij się, że jest w PATH, z którym startuje OpenChamber.', { searched });
     }
-    if (limiter.saturated) return failure(res, 503, 'busy', 'Too many mise reads are queued. Try again in a moment.');
+    if (limiter.saturated) return failure(res, 503, 'busy', 'Zbyt wiele odczytów mise oczekuje w kolejce. Spróbuj za chwilę.');
     return send(res, 200, await inspect(scope.scope, parts, { mise, env, home, limiter }));
   }
 
@@ -102,7 +102,7 @@ const handle = async (req: http.IncomingMessage, res: http.ServerResponse) => {
     let directory: unknown = null;
     try { directory = raw ? (JSON.parse(raw) as { directory?: unknown }).directory : null; } catch { /* handled below */ }
     if (typeof directory !== 'string' || directory.length === 0 || directory.length > 4096) {
-      return failure(res, 400, 'bad-request', 'directory is required.');
+      return failure(res, 400, 'bad-request', 'Katalog jest wymagany.');
     }
     try {
       await host.emit('pins', { directory });
@@ -113,12 +113,12 @@ const handle = async (req: http.IncomingMessage, res: http.ServerResponse) => {
     }
   }
 
-  return failure(res, 404, 'not-found', 'Not found.');
+  return failure(res, 404, 'not-found', 'Nie znaleziono.');
 };
 
 http.createServer((req, res) => {
   handle(req, res).catch((error) => {
     console.error(error);
-    if (!res.headersSent) failure(res, 500, 'bad-request', 'The mise service failed unexpectedly.');
+    if (!res.headersSent) failure(res, 500, 'bad-request', 'Usługa mise zawiódł w nieoczekiwany sposób.');
   });
 }).listen(port, '127.0.0.1');
