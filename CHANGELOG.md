@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 0.5.0
+
+- Panel zgłoszony jako mobilny (`panel.mobile`): dostępny jako karta w szufladzie obszaru roboczego na telefonie.
+- Układ na około 360 px: pasek statystyk z miękkim zawijaniem etykiet zamiast ucinania, powiększone celowniki dotykowe i zawsze widoczne przyciski odpinania zarówno w panelu, jak i w Work Status.
+- Podgląd (`bun run preview`) dodaje zrzuty przy 360 px z emulacją dotyku; rama testowa dostaje znacznik viewport, by odwzorować prawdziwy panel.
+
 ## 0.4.0
 
 - Polska adaptacja forku: panel, sekcja Work Status i komunikaty o błędach po polsku.

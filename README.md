@@ -2,7 +2,7 @@
 
 Fork rozszerzenia [mise inspector](https://codeberg.org/brahn/openchamber-kit) autorstwa Briana Morina. Pokazuje, co [mise](https://mise.jdx.dev) stosuje w aktualnym projekcie — zadania, narzędzia i pliki konfiguracji, z których to pochodzi — w formie panelu-kafelka w prawym panelu OpenChamber. Przypięte zadania pojawiają się też w Work Status.
 
-Cały interfejs i komunikaty o błędach są po polsku. Identyfikator rozszerzenia (`mise-inspector`) oraz reguły inspekcji pozostają bez zmian, więc zapisane przypięcia i istniejąca instalacja zostają nienaruszone. Rozszerzenie nie wyświetla dat ani zegara, więc nie ma tu czego przenosić do strefy `Europe/Warsaw`.
+Cały interfejs i komunikaty o błędach są po polsku. Panel działa też na telefonie (jako karta w szufladzie obszaru roboczego), obok sekcji Work Status w zakładce Status. Identyfikator rozszerzenia (`mise-inspector`) oraz reguły inspekcji pozostają bez zmian, więc zapisane przypięcia i istniejąca instalacja zostają nienaruszone. Rozszerzenie nie wyświetla dat ani zegara, więc nie ma tu czego przenosić do strefy `Europe/Warsaw`.
 
 ![Inspektor mise w ciemnym motywie OpenChamber](docs/panel-dark.png)
 
@@ -99,7 +99,7 @@ Gdy mise odrzuci konfigurację, odpowiedni kafelek pokazuje *Nie odczytano: tryb
 
 - **Znajdowanie mise.** Usługa dostaje tylko część środowiska OpenChamber. Jeśli `PATH` nie zawiera mise, usługa sprawdza zwykłe lokalizacje (Homebrew, `~/.local/bin`, `~/.local/share/mise/bin`, `~/.cargo/bin`), a panel mówi w stopce, że użyto znalezionej kopii.
 - **Gdzie są przypięcia.** Przypięcia są zapisywane na serwerze OpenChamber, nie na urządzeniu.
-- **Na telefonie.** Panel nie jest przystosowany do telefonu; sama sekcja Work Status działa tam osobno.
+- **Na telefonie.** Panel jest dostępny jako karta w szufladzie obszaru roboczego. Układ dostosowano do szerokości około 360 px: pasek statystyk nie ucina etykiet, a przyciski odpinania są zawsze widoczne i mają rozmiar dotykowy. Sekcja Work Status działa też osobno w zakładce Status.
 
 ## Rozwój
 

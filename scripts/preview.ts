@@ -122,12 +122,13 @@ const openBuild = "[...document.querySelectorAll('.task-row')].find((row) => row
 const shots: Shot[] = [];
 for (const theme of ['dark', 'light'] as ThemeName[]) {
   const base = { theme, directory: data.scope.directory, storage };
-  for (const width of [440, 920]) {
-    shots.push({ name: `panel-${theme}-${width}`, width, html: page(panel, { ...base, surface: 'panel', service: answer(data), after: openBuild }) });
+  for (const width of [360, 440, 920]) {
+    shots.push({ name: `panel-${theme}-${width}`, width, touch: width === 360, html: page(panel, { ...base, surface: 'panel', service: answer(data), after: openBuild }) });
   }
   shots.push({ name: `panel-${theme}-refused`, width: 440, html: page(panel, { ...base, surface: 'panel', service: answer(refused) }) });
   shots.push({ name: `panel-${theme}-no-mise`, width: 440, html: page(panel, { ...base, surface: 'panel', service: answer(noMise, 503) }) });
   shots.push({ name: `status-${theme}`, width: 380, html: page(status, { ...base, surface: 'status', service: answer(data) }) });
+  shots.push({ name: `status-${theme}-phone`, width: 360, touch: true, html: page(status, { ...base, surface: 'status', service: answer(data) }) });
 }
 
 const errors = await shoot(shots, out);
