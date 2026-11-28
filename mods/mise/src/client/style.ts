@@ -213,6 +213,18 @@ pre.script .p { color: var(--oc-muted); user-select: none; }
   .tasks-tile { grid-column: span 2; grid-row: span 2; }
   .tools-tile, .configs-tile { grid-column: span 1; }
 }
+
+/* Phone: keep the three-stat strip readable at ~360px, and make unpin a touch target. */
+@container (max-width: 420px) {
+  .stats-tile .stat { padding: 9px 7px 10px; }
+  .stats-tile .stat-num { font-size: 1.35em; }
+  .stats-tile .stat-label { display: block; margin-top: 3px; font-size: .62em; line-height: 1.35; }
+  .stats-tile .stat-note { display: block; margin-top: 2px; font-size: .92em; }
+}
+@media (hover: none) {
+  .iconbtn { min-width: 28px; min-height: 28px; }
+  .pin .iconbtn { opacity: 1; width: 28px; height: 28px; }
+}
 `;
 
 export const STATUS_CSS = /* css */ `
@@ -236,6 +248,10 @@ body { background: transparent; }
 .snote .btn { margin-left: auto; height: 22px; padding: 0 8px; font-size: .95em; }
 .sfoot { display: flex; align-items: center; gap: 6px; padding: 2px 6px 0; font-size: .7em; color: var(--oc-muted); }
 .sfoot .btn { margin-left: auto; height: 22px; padding: 0 6px; font-size: 1em; }
+@media (hover: none) {
+  .iconbtn { min-width: 28px; min-height: 28px; }
+  .srow .iconbtn { opacity: 1; width: 28px; height: 28px; }
+}
 `;
 
 export const installStyle = (...sheets: string[]): void => {

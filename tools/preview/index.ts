@@ -42,7 +42,7 @@ export type MockHost = {
 };
 
 /** A self-contained HTML page: mock host, then the bundle. */
-export const page = (script: string, host: MockHost): string => `<!doctype html><html><head><meta charset="utf-8"></head>
+export const page = (script: string, host: MockHost): string => `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body><div id="root"></div>
 <script>
 const store = ${JSON.stringify(host.storage ?? {})};
@@ -60,7 +60,7 @@ window.__mockHost = {
 ${host.after ? `<script>setTimeout(() => { ${host.after} }, 300);</script>` : ''}
 </body></html>`;
 
-export type Shot = { name: string; html: string; width: number };
+export type Shot = { name: string; html: string; width: number; touch?: boolean };
 
 /** Writes each page to outDir and screenshots it full-page at 2x. Returns page errors per shot. */
 export const shoot = async (shots: Shot[], outDir: string): Promise<Record<string, string[]>> => {
@@ -71,7 +71,11 @@ export const shoot = async (shots: Shot[], outDir: string): Promise<Record<strin
     for (const shot of shots) {
       const file = join(outDir, `${shot.name}.html`);
       writeFileSync(file, shot.html);
-      const tab = await browser.newPage({ viewport: { width: shot.width, height: 900 }, deviceScaleFactor: 2 });
+      const tab = await browser.newPage({
+        viewport: { width: shot.width, height: 900 },
+        deviceScaleFactor: 2,
+        hasTouch: shot.touch === true,
+      });
       const found: string[] = [];
       tab.on('pageerror', (error) => found.push(String(error)));
       tab.on('console', (message) => { if (message.type() === 'error') found.push(message.text()); });
